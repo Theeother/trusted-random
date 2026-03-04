@@ -20,7 +20,8 @@ export function generateSeed(): string {
 /** Compute SHA-256 hash of a hex seed string. Returns hex string. */
 export async function hashSeed(seedHex: string): Promise<string> {
   const data = hexToBuf(seedHex)
-  const hashBuf = await crypto.subtle.digest('SHA-256', data)
+  // Cast to ArrayBuffer to satisfy TypeScript's strict BufferSource requirement
+  const hashBuf = await crypto.subtle.digest('SHA-256', data.buffer as ArrayBuffer)
   return bufToHex(new Uint8Array(hashBuf))
 }
 

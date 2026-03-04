@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAppStore } from '@/store/appStore'
 import { useSession } from '@/hooks/useSession'
@@ -11,12 +10,38 @@ const FEATURES = [
   { icon: '⚡', title: 'Real-Time Sessions', desc: 'Live sync via Firebase. See everyone commit and reveal in real time.' },
 ]
 
+const HOW_IT_WORKS = [
+  {
+    step: '1',
+    icon: '🔑',
+    title: 'Each person generates a secret seed',
+    desc: "Your browser generates 32 random bytes using the Web Crypto API. This is your private seed — nobody else sees it yet.",
+  },
+  {
+    step: '2',
+    icon: '🔒',
+    title: 'Everyone commits a hash',
+    desc: 'You publish SHA-256(seed) — a fingerprint. Everyone can see you committed, but the seed stays hidden until the next step.',
+  },
+  {
+    step: '3',
+    icon: '🌐',
+    title: 'All seeds are revealed publicly',
+    desc: "Once everyone committed, seeds are revealed. Anyone can verify SHA-256(seed) matches the earlier commitment — no cheating possible.",
+  },
+  {
+    step: '4',
+    icon: '⚡',
+    title: 'Result computed deterministically',
+    desc: 'All seeds are XOR-combined into one master seed, then fed into Mulberry32 PRNG. Every client computes the exact same result independently.',
+  },
+]
+
 const MODULE_ICONS = ['🎴','🎲','🔢','🎡','🎯','📋','🃏','👥','📅']
 
 export default function HomePage() {
   const { userName, setUserName } = useAppStore()
   const { create, join } = useSession()
-  const navigate = useNavigate()
 
   const [nameInput, setNameInput] = useState(userName)
   const [joinId, setJoinId]       = useState('')
@@ -136,6 +161,28 @@ export default function HomePage() {
             <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{f.desc}</p>
           </div>
         ))}
+      </motion.div>
+
+      {/* How it works */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: 0.45 }}
+        className="space-y-6"
+      >
+        <h2 className="text-2xl font-bold text-center">How it works</h2>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {HOW_IT_WORKS.map((s) => (
+            <div key={s.step} className="card p-5 space-y-3 relative">
+              <span className="absolute top-4 right-4 text-xs font-bold text-brand-400 bg-brand-50 dark:bg-brand-950/30 px-2 py-0.5 rounded-full">
+                Step {s.step}
+              </span>
+              <div className="text-3xl">{s.icon}</div>
+              <h3 className="font-semibold text-sm pr-10">{s.title}</h3>
+              <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">{s.desc}</p>
+            </div>
+          ))}
+        </div>
       </motion.div>
     </div>
   )

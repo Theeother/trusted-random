@@ -148,7 +148,7 @@ export interface Session {
   currentAction?: {
     id: string
     config: ActionConfig
-    revealedUsers?: string[]          // for sequential dice reveal
+    revealedUsers?: Record<string, boolean>   // for sequential dice reveal: userId → true
     commitments: Record<string, Commitment>
     reveals: Record<string, Reveal>
     result?: ActionResult

@@ -9,10 +9,10 @@ const RANKS  = ['A','2','3','4','5','6','7','8','9','10','J','Q','K']
 export function computeResult(
   config: ActionConfig,
   combinedSeed: string,
-  commitments: Record<string, string>,
-  seeds: Record<string, string>,
+  _commitments: Record<string, string>,
+  _seeds: Record<string, string>,
   participantOrder: { id: string; name: string }[],
-): Omit<ActionResult, 'proof'> {
+): Omit<ActionResult, 'proof' | 'computedAt'> {
   const rng = buildPRNG(combinedSeed)
 
   switch (config.type) {

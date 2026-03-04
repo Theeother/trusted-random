@@ -159,9 +159,9 @@ export async function revealUserResult(
   sessionId: string,
   userId: string,
 ): Promise<void> {
-  await update(
+  await set(
     ref(db, `sessions/${sessionId}/currentAction/revealedUsers/${userId}`),
-    { revealed: true },
+    true,
   )
 }
 

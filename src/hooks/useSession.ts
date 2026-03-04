@@ -14,7 +14,7 @@ import { computeResult } from '@/lib/resultEngine'
 import type { ActionConfig } from '@/lib/types'
 
 export function useSession(sessionId?: string) {
-  const { userId, userName } = useAppStore()
+  const { userId } = useAppStore()
   const { session, mySeed, myHash, setSession, setLoading, setError, setMySeed, clearMySeed } = useSessionStore()
   const navigate = useNavigate()
 
@@ -29,36 +29,6 @@ export function useSession(sessionId?: string) {
     })
     return () => { unsub(); leaveSession(sessionId, userId) }
   }, [sessionId, userId, setSession, setLoading, setError])
-
-  // Auto-advance: when all participants have committed → move to revealing
-  useEffect(() => {
-    if (!session || session.status !== 'committing') return
-    if (!session.currentAction) return
-    const participants = Object.keys(session.participants).filter(
-      id => session.participants[id].online !== false,
-    )
-    const committed = Object.keys(session.currentAction.commitments || {})
-    if (participants.length > 0 && participants.every(id => committed.includes(id))) {
-      if (session.participants[userId]?.isHost) {
-        setSessionStatus(session.id, 'revealing')
-      }
-    }
-  }, [session, userId])
-
-  // Auto-advance: when all participants have revealed → compute result
-  useEffect(() => {
-    if (!session || session.status !== 'revealing') return
-    if (!session.currentAction) return
-    const participants = Object.keys(session.participants).filter(
-      id => session.participants[id].online !== false,
-    )
-    const revealed = Object.keys(session.currentAction.reveals || {})
-    if (participants.length > 0 && participants.every(id => revealed.includes(id))) {
-      if (session.participants[userId]?.isHost) {
-        computeAndSaveResult()
-      }
-    }
-  }, [session, userId])
 
   const computeAndSaveResult = useCallback(async () => {
     if (!session?.currentAction) return
@@ -104,6 +74,36 @@ export function useSession(sessionId?: string) {
     await setActionResult(session.id, result, config)
     clearMySeed()
   }, [session, clearMySeed])
+
+  // Auto-advance: when all participants have committed → move to revealing
+  useEffect(() => {
+    if (!session || session.status !== 'committing') return
+    if (!session.currentAction) return
+    const onlineIds = Object.keys(session.participants).filter(
+      id => session.participants[id].online !== false,
+    )
+    const committed = Object.keys(session.currentAction.commitments || {})
+    if (onlineIds.length > 0 && onlineIds.every(id => committed.includes(id))) {
+      if (session.participants[userId]?.isHost) {
+        setSessionStatus(session.id, 'revealing')
+      }
+    }
+  }, [session, userId])
+
+  // Auto-advance: when all participants have revealed → compute result
+  useEffect(() => {
+    if (!session || session.status !== 'revealing') return
+    if (!session.currentAction) return
+    const onlineIds = Object.keys(session.participants).filter(
+      id => session.participants[id].online !== false,
+    )
+    const revealed = Object.keys(session.currentAction.reveals || {})
+    if (onlineIds.length > 0 && onlineIds.every(id => revealed.includes(id))) {
+      if (session.participants[userId]?.isHost) {
+        computeAndSaveResult()
+      }
+    }
+  }, [session, userId, computeAndSaveResult])
 
   // ── Public API ──────────────────────────────────────────────────────────────
 

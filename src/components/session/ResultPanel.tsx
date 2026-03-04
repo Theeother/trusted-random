@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { update, ref } from 'firebase/database'
+import toast from 'react-hot-toast'
 import { db } from '@/lib/firebase'
 import type { Session, ActionResult } from '@/lib/types'
 import CoinResult    from '@/components/modules/results/CoinResult'
@@ -24,6 +25,23 @@ export default function ResultPanel({ session, result, isHost, onReset }: Props)
     await update(ref(db, `sessions/${session.id}/currentAction/revealedUsers`), {
       [userId]: true,
     })
+  }
+
+  const handleCopyResult = () => {
+    const lines: string[] = [`TrustedRandom — ${config.type.replace('-', ' ')} result`]
+    if (result.value !== undefined) {
+      lines.push(typeof result.value === 'object'
+        ? JSON.stringify(result.value, null, 2)
+        : String(result.value))
+    }
+    if (result.perUserResults) {
+      result.perUserResults.forEach(r => {
+        lines.push(`${r.participantName}: ${r.rolls.join(', ')}`)
+      })
+    }
+    lines.push(`\nVerify at: ${window.location.href}`)
+    navigator.clipboard.writeText(lines.join('\n'))
+    toast.success('Result copied to clipboard!')
   }
 
   const renderResult = () => {
@@ -91,11 +109,16 @@ export default function ResultPanel({ session, result, isHost, onReset }: Props)
           {renderResult()}
         </div>
 
-        {isHost && (
-          <button className="btn-secondary btn-lg w-full" onClick={onReset}>
-            🔄 New Round
+        <div className="flex gap-2">
+          <button className="btn-ghost btn-sm flex-1" onClick={handleCopyResult}>
+            📋 Copy Result
           </button>
-        )}
+          {isHost && (
+            <button className="btn-primary btn-sm flex-1" onClick={onReset}>
+              🔄 New Round
+            </button>
+          )}
+        </div>
         {!isHost && (
           <p className="text-center text-xs text-gray-400">Waiting for host to start next round…</p>
         )}

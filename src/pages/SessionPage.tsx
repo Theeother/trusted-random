@@ -95,6 +95,16 @@ export default function SessionPage() {
   const { status, currentAction, participants, history } = session
   const historyList = history ? Object.values(history) : []
 
+  const STATUS_LABELS: Record<string, { label: string; badge: string }> = {
+    lobby:          { label: 'Lobby',        badge: 'badge-green'  },
+    'action-select':{ label: 'Selecting',    badge: 'badge-blue'   },
+    committing:     { label: 'Committing',   badge: 'badge-yellow' },
+    revealing:      { label: 'Revealing',    badge: 'badge-yellow' },
+    computing:      { label: 'Computing',    badge: 'badge-yellow' },
+    result:         { label: 'Result Ready', badge: 'badge-green'  },
+  }
+  const statusInfo = STATUS_LABELS[status] ?? { label: status, badge: 'badge-blue' }
+
   return (
     <div className="grid lg:grid-cols-3 gap-6">
       {/* Left sidebar */}
@@ -102,8 +112,8 @@ export default function SessionPage() {
         <div className="card p-4">
           <div className="flex items-center justify-between mb-1">
             <h2 className="font-bold">Session</h2>
-            <span className={`badge ${status === 'lobby' ? 'badge-green' : 'badge-yellow'}`}>
-              {status}
+            <span className={`badge ${statusInfo.badge}`}>
+              {statusInfo.label}
             </span>
           </div>
           <p className="text-xs text-gray-400 font-mono">{session.id}</p>
