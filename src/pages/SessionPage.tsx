@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSession } from '@/hooks/useSession'
 import { useSessionStore } from '@/store/sessionStore'
@@ -16,14 +16,23 @@ import SessionHistory   from '@/components/session/SessionHistory'
 export default function SessionPage() {
   const { sessionId } = useParams<{ sessionId: string }>()
   const navigate = useNavigate()
-  const { userId, userName } = useAppStore()
+  const { userId, userName, setUserName } = useAppStore()
   const { loading, error } = useSessionStore()
   const { session, isHost, mySeed, myHash, launchAction, commit, reveal, reset } = useSession(sessionId)
   const [tab, setTab] = useState<'session' | 'history'>('session')
   const [nameInput, setNameInput] = useState(userName)
   const [joining, setJoining] = useState(false)
 
-  // Auto-join if user has a name
+  // Restore name from Firebase if the user is already a participant but local store is empty
+  useEffect(() => {
+    if (!session || !userId) return
+    const existingParticipant = session.participants?.[userId]
+    if (existingParticipant?.name && !userName) {
+      setUserName(existingParticipant.name)
+    }
+  }, [session, userId, userName, setUserName])
+
+  // Auto-join if user already has a stored name and is not yet in the session
   useEffect(() => {
     if (!session || !sessionId) return
     if (session.participants?.[userId]) return
@@ -31,6 +40,10 @@ export default function SessionPage() {
       joinSession(sessionId, userId, userName)
     }
   }, [session, sessionId, userId, userName])
+  const isInSession = useMemo(() => {
+    console.log({session, userId, userName})
+    return !!session?.participants?.[userId] && userName
+  }, [session, userId, userName])
 
   if (loading) {
     return (
@@ -54,9 +67,19 @@ export default function SessionPage() {
     )
   }
 
-  // Guest join gate — if not in session yet and no userName
-  const isInSession = !!session.participants?.[userId]
-  if (!isInSession && !userName) {
+  // Guest join gate — show whenever the user is not yet in the session
+
+  console.log({isInSession})
+  if (!isInSession) {
+    const handleJoin = async () => {
+      const trimmed = nameInput.trim()
+      if (!trimmed) return
+      setJoining(true)
+      setUserName(trimmed)                            // persist to appStore
+      await joinSession(sessionId!, userId, trimmed)
+      setJoining(false)
+    }
+
     return (
       <div className="max-w-sm mx-auto py-16 space-y-6 text-center">
         <div className="text-5xl">🔗</div>
@@ -68,22 +91,12 @@ export default function SessionPage() {
             placeholder="Your name"
             value={nameInput}
             onChange={e => setNameInput(e.target.value)}
-            onKeyDown={async e => {
-              if (e.key === 'Enter' && nameInput.trim()) {
-                setJoining(true)
-                await joinSession(sessionId!, userId, nameInput.trim())
-                setJoining(false)
-              }
-            }}
+            onKeyDown={e => { if (e.key === 'Enter') handleJoin() }}
           />
           <button
             className="btn-primary btn-lg w-full"
             disabled={!nameInput.trim() || joining}
-            onClick={async () => {
-              setJoining(true)
-              await joinSession(sessionId!, userId, nameInput.trim())
-              setJoining(false)
-            }}
+            onClick={handleJoin}
           >
             {joining ? '⏳ Joining…' : '🔗 Join Session'}
           </button>
@@ -95,16 +108,6 @@ export default function SessionPage() {
   const { status, currentAction, participants, history } = session
   const historyList = history ? Object.values(history) : []
 
-  const STATUS_LABELS: Record<string, { label: string; badge: string }> = {
-    lobby:          { label: 'Lobby',        badge: 'badge-green'  },
-    'action-select':{ label: 'Selecting',    badge: 'badge-blue'   },
-    committing:     { label: 'Committing',   badge: 'badge-yellow' },
-    revealing:      { label: 'Revealing',    badge: 'badge-yellow' },
-    computing:      { label: 'Computing',    badge: 'badge-yellow' },
-    result:         { label: 'Result Ready', badge: 'badge-green'  },
-  }
-  const statusInfo = STATUS_LABELS[status] ?? { label: status, badge: 'badge-blue' }
-
   return (
     <div className="grid lg:grid-cols-3 gap-6">
       {/* Left sidebar */}
@@ -112,8 +115,8 @@ export default function SessionPage() {
         <div className="card p-4">
           <div className="flex items-center justify-between mb-1">
             <h2 className="font-bold">Session</h2>
-            <span className={`badge ${statusInfo.badge}`}>
-              {statusInfo.label}
+            <span className={`badge ${status === 'lobby' ? 'badge-green' : 'badge-yellow'}`}>
+              {status}
             </span>
           </div>
           <p className="text-xs text-gray-400 font-mono">{session.id}</p>
