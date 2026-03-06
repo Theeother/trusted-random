@@ -32,17 +32,18 @@ export default function SessionPage() {
         }
     }, [session, userId, userName, setUserName])
 
-    // Auto-join if user already has a stored name and is not yet in the session
+    // Auto-join if user already has a stored name and is not yet properly in the session.
+    // We check for `.name` specifically to avoid ghost entries (e.g. {online: false})
+    // that leaveSession can write before the user has ever joined a session.
     useEffect(() => {
         if (!session || !sessionId) return
-        if (session.participants?.[userId]) return
+        if (session.participants?.[userId]?.name) return
         if (userName) {
             joinSession(sessionId, userId, userName)
         }
     }, [session, sessionId, userId, userName])
     const isInSession = useMemo(() => {
-        console.log({ session, userId, userName })
-        return !!session?.participants?.[userId] && userName
+        return !!session?.participants?.[userId]?.name && !!userName
     }, [session, userId, userName])
 
     if (loading) {
