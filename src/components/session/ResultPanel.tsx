@@ -110,7 +110,7 @@ export default function ResultPanel({ session, result, isHost, onReset }: Props)
                 {!isHost && <p className="text-center text-xs text-gray-400">Waiting for host to start next round…</p>}
             </div>
 
-            <ProofInspector result={result} participants={session.participants} />
+            <ProofInspector result={result} participants={session.participants} config={config} />
         </motion.div>
     )
 }

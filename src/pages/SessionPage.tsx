@@ -72,7 +72,6 @@ export default function SessionPage() {
 
     // Guest join gate — show whenever the user is not yet in the session
 
-    console.log({ isInSession })
     if (!isInSession) {
         const handleJoin = async () => {
             const trimmed = nameInput.trim()
