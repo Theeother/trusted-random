@@ -127,7 +127,6 @@ Every result panel ships a **Proof Inspector** that shows you the raw data neede
 - Each participant's **committed hash** — published _before_ seeds were revealed
 - Each participant's **revealed seed** — published _after_ all commitments were in
 - The **XOR-combined master seed**
-<!-- TODO - add this -->
 - The **action configuration** (number of dice, list of items, etc.)
 
 Verification has three stages: **verify seeds → reproduce the combined seed → rerun the algorithm**.

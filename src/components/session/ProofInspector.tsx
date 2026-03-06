@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
-import type { ActionResult } from '@/lib/types'
+import type { ActionConfig, ActionResult } from '@/lib/types'
 
 interface Props {
     result: ActionResult
     participants: Record<string, { name: string }>
+    config: ActionConfig
 }
 
-export default function ProofInspector({ result, participants }: Props) {
+export default function ProofInspector({ result, participants, config }: Props) {
     const [open, setOpen] = useState(false)
     const { proof } = result
 
     const copyProof = () => {
-        navigator.clipboard.writeText(JSON.stringify(proof, null, 2))
+        navigator.clipboard.writeText(JSON.stringify({ config, ...proof }, null, 2))
         toast.success('Proof copied to clipboard!')
     }
 
@@ -65,6 +66,13 @@ export default function ProofInspector({ result, participants }: Props) {
                     <div className="space-y-1">
                         <span className="text-xs text-gray-400 font-medium">COMBINED SEED (XOR of all):</span>
                         <div className="proof-box text-purple-600 dark:text-purple-400">{proof.combinedSeed}</div>
+                    </div>
+
+                    <div className="space-y-1">
+                        <span className="text-xs text-gray-400 font-medium">ACTION CONFIGURATION:</span>
+                        <div className="proof-box text-gray-600 dark:text-gray-400 text-xs whitespace-pre-wrap">
+                            {JSON.stringify(config, null, 2)}
+                        </div>
                     </div>
 
                     <div className="flex gap-2">
