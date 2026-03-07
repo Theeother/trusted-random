@@ -38,8 +38,16 @@ export default function Layout({ children }: Props) {
             <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-8">{children}</main>
 
             <footer className="border-t border-gray-200 dark:border-gray-800 py-4">
-                <div className="max-w-6xl mx-auto px-4 text-center text-xs text-gray-400 dark:text-gray-600">
-                    TrustedRandom — All results are cryptographically verifiable. No server controls your outcome. 🔐
+                <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-400 dark:text-gray-600">
+                    <span>TrustedRandom — All results are cryptographically verifiable. No server controls your outcome. 🔐</span>
+                    <div className="flex items-center gap-4">
+                        <Link to="/verify" className="hover:text-brand-500 transition-colors">
+                            🔍 Verify a result
+                        </Link>
+                        <a href="mailto:ka.seddik@gmail.com" className="hover:text-brand-500 transition-colors">
+                            ✉️ Contact
+                        </a>
+                    </div>
                 </div>
             </footer>
         </div>

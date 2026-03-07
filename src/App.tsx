@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useAppStore } from '@/store/appStore'
 import HomePage from '@/pages/HomePage'
 import SessionPage from '@/pages/SessionPage'
+import VerifyPage from '@/pages/VerifyPage'
 import Layout from '@/components/layout/Layout'
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/session/:sessionId" element={<SessionPage />} />
+                <Route path="/verify" element={<VerifyPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </Layout>

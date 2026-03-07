@@ -443,3 +443,23 @@ async function verifyAll() {
 verifyAll();
 ```
 
+---
+
+## 🔍 Verify results yourself
+
+Every result comes with a **Proof Inspector** — a built-in panel that shows you the raw commitments, revealed seeds, and combined master seed used to produce the outcome.
+
+You can also step through the full verification flow interactively on the dedicated verifier page:
+
+👉 **[Verify a result → trustedrandom.app/verify](https://trustedrandom.app/verify)**
+
+No installation required — it runs entirely in your browser.
+
+---
+
+## 📬 Contact
+
+Have a question, feedback, or a use case to share?
+
+✉️ [ka.seddik@gmail.com](mailto:ka.seddik@gmail.com)
+
