@@ -60,6 +60,7 @@ export default function HomePage() {
     const { create, join } = useSession()
 
     const [nameInput, setNameInput] = useState(userName)
+    const [sessionTitle, setSessionTitle] = useState('')
     const [joinId, setJoinId] = useState('')
     const [tab, setTab] = useState<'create' | 'join'>('create')
     const [busy, setBusy] = useState(false)
@@ -72,7 +73,7 @@ export default function HomePage() {
     const handleCreate = async () => {
         if (!nameInput.trim()) return
         setBusy(true)
-        await create(nameInput.trim())
+        await create(nameInput.trim(), sessionTitle.trim() || undefined)
         setBusy(false)
     }
 
@@ -139,6 +140,22 @@ export default function HomePage() {
                             maxLength={32}
                         />
                     </div>
+
+                    {tab === 'create' && (
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                                Session name <span className="text-gray-400 font-normal">(optional)</span>
+                            </label>
+                            <input
+                                className="input"
+                                placeholder="e.g. Friday poker night"
+                                value={sessionTitle}
+                                onChange={(e) => setSessionTitle(e.target.value)}
+                                onKeyDown={(e) => e.key === 'Enter' && handleCreate()}
+                                maxLength={64}
+                            />
+                        </div>
+                    )}
 
                     {tab === 'join' && (
                         <div>

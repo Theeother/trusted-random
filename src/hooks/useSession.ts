@@ -88,9 +88,11 @@ export function useSession(sessionId?: string) {
     useEffect(() => {
         if (!session || session.status !== 'committing') return
         if (!session.currentAction) return
-        const onlineIds = Object.keys(session.participants).filter((id) => session.participants[id].online !== false)
+        const activeIds = Object.keys(session.participants).filter(
+            (id) => session.participants[id].online !== false && session.participants[id].role !== 'spectator'
+        )
         const committed = Object.keys(session.currentAction.commitments || {})
-        if (onlineIds.length > 0 && onlineIds.every((id) => committed.includes(id))) {
+        if (activeIds.length > 0 && activeIds.every((id) => committed.includes(id))) {
             if (session.participants[userId]?.isHost) {
                 setSessionStatus(session.id, 'revealing')
             }
@@ -101,9 +103,11 @@ export function useSession(sessionId?: string) {
     useEffect(() => {
         if (!session || session.status !== 'revealing') return
         if (!session.currentAction) return
-        const onlineIds = Object.keys(session.participants).filter((id) => session.participants[id].online !== false)
+        const activeIds = Object.keys(session.participants).filter(
+            (id) => session.participants[id].online !== false && session.participants[id].role !== 'spectator'
+        )
         const revealed = Object.keys(session.currentAction.reveals || {})
-        if (onlineIds.length > 0 && onlineIds.every((id) => revealed.includes(id))) {
+        if (activeIds.length > 0 && activeIds.every((id) => revealed.includes(id))) {
             if (session.participants[userId]?.isHost) {
                 computeAndSaveResult()
             }
@@ -113,9 +117,9 @@ export function useSession(sessionId?: string) {
     // ── Public API ──────────────────────────────────────────────────────────────
 
     const create = useCallback(
-        async (name: string) => {
+        async (name: string, sessionTitle?: string) => {
             try {
-                const id = await createSession(userId, name)
+                const id = await createSession(userId, name, sessionTitle)
                 navigate(`/session/${id}`)
             } catch (e) {
                 toast.error('Failed to create session')

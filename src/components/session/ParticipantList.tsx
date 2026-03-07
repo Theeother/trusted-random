@@ -10,11 +10,13 @@ interface Props {
 
 export default function ParticipantList({ participants, myId, commitments, reveals }: Props) {
     const list = Object.values(participants).sort((a, b) => a.joinedAt - b.joinedAt)
+    const spectatorCount = list.filter((p) => p.role === 'spectator').length
+    const participantCount = list.length - spectatorCount
 
     return (
         <div className="space-y-2">
             <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                Participants ({list.length})
+                Participants ({participantCount}){spectatorCount > 0 && ` · ${spectatorCount} watching`}
             </h3>
             <AnimatePresence>
                 {list.map((p) => {
@@ -44,6 +46,7 @@ export default function ParticipantList({ participants, myId, commitments, revea
 
                             {/* Role */}
                             {p.isHost && <span className="badge-blue text-xs">Host</span>}
+                            {p.role === 'spectator' && <span className="text-xs text-gray-400">👁</span>}
 
                             {/* Trust status badges */}
                             {hasRevealed && <span className="badge-green">✓ Revealed</span>}

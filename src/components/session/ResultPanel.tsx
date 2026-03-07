@@ -1,6 +1,8 @@
+import { useRef } from 'react'
 import { motion } from 'framer-motion'
 import { update, ref } from 'firebase/database'
 import toast from 'react-hot-toast'
+import { toPng } from 'html-to-image'
 import { db } from '@/lib/firebase'
 import type { Session, ActionResult } from '@/lib/types'
 import CoinResult from '@/components/modules/results/CoinResult'
@@ -13,11 +15,33 @@ interface Props {
     result: ActionResult
     isHost: boolean
     onReset: () => void
+    onRematch?: () => void
 }
 
-export default function ResultPanel({ session, result, isHost, onReset }: Props) {
+const MODULE_ICONS: Record<string, string> = {
+    coin: '🎴', dice: '🎲', number: '🔢', wheel: '🎡',
+    picker: '🎯', 'list-order': '📋', 'card-dealer': '🃏',
+    'team-generator': '👥', 'date-picker': '📅',
+}
+
+export default function ResultPanel({ session, result, isHost, onReset, onRematch }: Props) {
     const config = session.currentAction!.config
     const revealedUsers = session.currentAction?.revealedUsers ? Object.keys(session.currentAction.revealedUsers) : []
+    const cardRef = useRef<HTMLDivElement>(null)
+
+    const handleShare = async () => {
+        if (!cardRef.current) return
+        try {
+            const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 })
+            const a = document.createElement('a')
+            a.download = `trustedrandom-${config.type}-${Date.now()}.png`
+            a.href = dataUrl
+            a.click()
+            toast.success('📸 Result card saved!')
+        } catch {
+            toast.error('Failed to generate image')
+        }
+    }
 
     const handleRevealUser = async (userId: string) => {
         await update(ref(db, `sessions/${session.id}/currentAction/revealedUsers`), {
@@ -97,20 +121,58 @@ export default function ResultPanel({ session, result, isHost, onReset }: Props)
 
                 <div className="py-4">{renderResult()}</div>
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                     <button className="btn-ghost btn-sm flex-1" onClick={handleCopyResult}>
                         📋 Copy Result
                     </button>
+                    <button className="btn-ghost btn-sm flex-1" onClick={handleShare}>
+                        📸 Share Card
+                    </button>
                     {isHost && (
-                        <button className="btn-primary btn-sm flex-1" onClick={onReset}>
-                            🔄 New Round
-                        </button>
+                        <>
+                            {onRematch && (
+                                <button className="btn-secondary btn-sm flex-1" onClick={onRematch}>
+                                    🔁 Rematch
+                                </button>
+                            )}
+                            <button className="btn-primary btn-sm flex-1" onClick={onReset}>
+                                🔄 New Round
+                            </button>
+                        </>
                     )}
                 </div>
                 {!isHost && <p className="text-center text-xs text-gray-400">Waiting for host to start next round…</p>}
             </div>
 
             <ProofInspector result={result} participants={session.participants} config={config} />
+
+            {/* Hidden share card captured by html-to-image */}
+            <div className="fixed -top-[9999px] -left-[9999px] pointer-events-none" aria-hidden="true">
+                <div
+                    ref={cardRef}
+                    style={{ width: 480, background: '#fff', borderRadius: 16, padding: 32, fontFamily: 'sans-serif' }}
+                >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
+                        <span style={{ fontSize: 36 }}>{MODULE_ICONS[config.type] ?? '🎲'}</span>
+                        <div>
+                            <div style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', letterSpacing: 1 }}>TrustedRandom</div>
+                            <div style={{ fontSize: 20, fontWeight: 700, textTransform: 'capitalize' }}>{config.type.replace('-', ' ')} Result</div>
+                        </div>
+                    </div>
+                    <div style={{ background: '#f0fdf4', borderRadius: 12, padding: '20px 24px', textAlign: 'center', marginBottom: 20 }}>
+                        <div style={{ fontSize: 36, fontWeight: 800, color: '#16a34a' }}>
+                            {result.value !== undefined
+                                ? (Array.isArray(result.value) ? (result.value as unknown[]).join(', ') : String(result.value))
+                                : result.perUserResults ? 'Per-user results' : '—'}
+                        </div>
+                        <div style={{ fontSize: 12, color: '#22c55e', marginTop: 4 }}>✅ Cryptographically verified</div>
+                    </div>
+                    <div style={{ fontSize: 11, color: '#9ca3af', wordBreak: 'break-all', marginBottom: 8 }}>
+                        <strong>Combined seed:</strong> {result.proof.combinedSeed.slice(0, 32)}…
+                    </div>
+                    <div style={{ fontSize: 11, color: '#d1d5db' }}>trustedrandom.app/verify</div>
+                </div>
+            </div>
         </motion.div>
     )
 }
