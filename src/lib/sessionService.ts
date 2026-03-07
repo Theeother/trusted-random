@@ -6,7 +6,7 @@ const SESSION_TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
 
 // ── Session lifecycle ─────────────────────────────────────────────────────────
 
-export async function createSession(hostId: string, hostName: string): Promise<string> {
+export async function createSession(hostId: string, hostName: string, sessionTitle?: string): Promise<string> {
     const sessionRef = push(ref(db, 'sessions'))
     const sessionId = sessionRef.key!
     const now = Date.now()
@@ -21,6 +21,7 @@ export async function createSession(hostId: string, hostName: string): Promise<s
 
     const session: Omit<Session, 'id'> = {
         hostId,
+        ...(sessionTitle?.trim() ? { name: sessionTitle.trim() } : {}),
         createdAt: now,
         expiresAt: now + SESSION_TTL_MS,
         status: 'lobby',
@@ -32,12 +33,13 @@ export async function createSession(hostId: string, hostName: string): Promise<s
     return sessionId
 }
 
-export async function joinSession(sessionId: string, userId: string, userName: string): Promise<void> {
+export async function joinSession(sessionId: string, userId: string, userName: string, role: 'participant' | 'spectator' = 'participant'): Promise<void> {
     const participantRef = ref(db, `sessions/${sessionId}/participants/${userId}`)
     const participant: Participant = {
         id: userId,
         name: userName,
         isHost: false,
+        role,
         joinedAt: Date.now(),
         online: true,
     }

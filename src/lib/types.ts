@@ -4,6 +4,7 @@ export interface Participant {
     id: string
     name: string
     isHost: boolean
+    role?: 'participant' | 'spectator'
     joinedAt: number
     online: boolean
 }
@@ -135,6 +136,7 @@ export type SessionStatus = 'lobby' | 'action-select' | 'committing' | 'revealin
 export interface Session {
     id: string
     hostId: string
+    name?: string
     createdAt: number
     expiresAt: number
     status: SessionStatus
