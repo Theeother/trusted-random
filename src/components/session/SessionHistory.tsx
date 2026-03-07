@@ -85,15 +85,27 @@ export default function SessionHistory({ history, participants }: Props) {
                                 <div className="proof-box">{entry.result.proof.combinedSeed}</div>
                             </div>
                             <div className="space-y-3">
-                                <p className="text-xs font-medium text-gray-400">Participant Commitments:</p>
-                                {Object.entries(entry.result.proof.commitments).map(([uid, hash]) => (
-                                    <div key={uid} className="text-xs mt-1">
-                                        <span className="font-medium text-gray-600 dark:text-gray-300">
-                                            {participants[uid]?.name ?? uid.slice(0, 8)}:
-                                        </span>{' '}
-                                        <span className="proof-box inline">{hash}</span>
-                                    </div>
-                                ))}
+                                <p className="text-xs font-medium text-gray-400">Participants:</p>
+                                {Object.entries(entry.result.proof.commitments).map(([uid, hash]) => {
+                                    const seed = entry.result.proof.seeds[uid]
+                                    return (
+                                        <div key={uid} className="space-y-1.5 bg-gray-100 dark:bg-gray-800 rounded-lg p-2">
+                                            <span className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                                                {participants[uid]?.name ?? uid.slice(0, 8)}
+                                            </span>
+                                            <div>
+                                                <span className="text-xs text-gray-400 uppercase tracking-wide">Hash (committed):</span>
+                                                <div className="proof-box mt-0.5">{hash}</div>
+                                            </div>
+                                            {seed && (
+                                                <div>
+                                                    <span className="text-xs text-gray-400 uppercase tracking-wide">Seed (revealed):</span>
+                                                    <div className="proof-box mt-0.5 text-brand-600 dark:text-brand-400">{seed}</div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )
+                                })}
                             </div>
                         </div>
                     )}
