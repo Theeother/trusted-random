@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppStore } from '@/store/appStore'
+import ContactModal from './ContactModal'
 
 interface Props {
     children: ReactNode
@@ -8,6 +9,7 @@ interface Props {
 
 export default function Layout({ children }: Props) {
     const { darkMode, setDarkMode } = useAppStore()
+    const [contactOpen, setContactOpen] = useState(false)
 
     return (
         <div className="min-h-screen flex flex-col">
@@ -44,12 +46,17 @@ export default function Layout({ children }: Props) {
                         <Link to="/verify" className="hover:text-brand-500 transition-colors">
                             🔍 Verify a result
                         </Link>
-                        <a href="mailto:ka.seddik@gmail.com" className="hover:text-brand-500 transition-colors">
+                        <button
+                            onClick={() => setContactOpen(true)}
+                            className="hover:text-brand-500 transition-colors"
+                        >
                             ✉️ Contact
-                        </a>
+                        </button>
                     </div>
                 </div>
             </footer>
+
+            <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
         </div>
     )
 }
