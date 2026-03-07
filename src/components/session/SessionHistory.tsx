@@ -84,14 +84,14 @@ export default function SessionHistory({ history, participants }: Props) {
                                 <p className="text-xs font-medium text-gray-400 mb-1">Combined Seed:</p>
                                 <div className="proof-box">{entry.result.proof.combinedSeed}</div>
                             </div>
-                            <div className="space-y-1">
+                            <div className="space-y-3">
                                 <p className="text-xs font-medium text-gray-400">Participant Commitments:</p>
                                 {Object.entries(entry.result.proof.commitments).map(([uid, hash]) => (
-                                    <div key={uid} className="text-xs">
+                                    <div key={uid} className="text-xs mt-1">
                                         <span className="font-medium text-gray-600 dark:text-gray-300">
                                             {participants[uid]?.name ?? uid.slice(0, 8)}:
                                         </span>{' '}
-                                        <span className="proof-box inline">{hash.slice(0, 24)}…</span>
+                                        <span className="proof-box inline">{hash}</span>
                                     </div>
                                 ))}
                             </div>

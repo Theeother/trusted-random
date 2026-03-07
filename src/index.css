@@ -78,7 +78,7 @@
   .badge-gray   { @apply badge bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400; }
 
   .proof-box {
-    @apply font-mono text-xs bg-gray-100 dark:bg-gray-800 rounded-lg p-3 break-all leading-relaxed;
+    @apply font-mono text-xs bg-gray-100 dark:bg-gray-800 rounded-lg p-2 break-all leading-relaxed;
   }
 }
 
