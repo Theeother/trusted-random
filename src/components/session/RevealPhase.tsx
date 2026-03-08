@@ -12,7 +12,7 @@ export default function RevealPhase({ session, myId, mySeed, onReveal }: Props) 
     const { currentAction, participants } = session
     const reveals = currentAction?.reveals ?? {}
     const commitments = currentAction?.commitments ?? {}
-    const total = Object.values(participants).filter((p) => p.online !== false).length
+    const total = Object.values(participants).filter((p) => p.online !== false && p.role !== 'spectator').length
     const revealed = Object.keys(reveals).length
     const iHaveRevealed = myId in reveals
 
@@ -48,7 +48,7 @@ export default function RevealPhase({ session, myId, mySeed, onReveal }: Props) 
             {/* Per-participant status */}
             <div className="space-y-2">
                 {Object.values(participants)
-                    .filter((p) => p.online !== false)
+                    .filter((p) => p.online !== false && p.role !== 'spectator')
                     .map((p) => (
                         <div key={p.id} className="space-y-1">
                             <div className="flex items-center justify-between py-1.5 px-3 rounded-lg bg-gray-50 dark:bg-gray-800">

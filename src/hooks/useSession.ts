@@ -7,6 +7,7 @@ import {
     createSession,
     joinSession,
     leaveSession,
+    markUserOnline,
     subscribeToSession,
     setSessionStatus,
     startAction,
@@ -28,6 +29,10 @@ export function useSession(sessionId?: string) {
     useEffect(() => {
         if (!sessionId) return
         setLoading(true)
+        // Re-mark online on every (re)mount — this fixes React StrictMode's
+        // double-invoke where the cleanup calls leaveSession (online→false)
+        // and the remount needs to restore online→true.
+        markUserOnline(sessionId, userId).catch(() => {})
         const unsub = subscribeToSession(sessionId, (s) => {
             setSession(s)
             setLoading(false)

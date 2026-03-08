@@ -82,7 +82,7 @@ export default function VerifyPage() {
     }
 
     const removeParticipant = (id: number) => {
-        if (entries.length <= 2) return
+        if (entries.length <= 1) return
         setEntries((prev) => prev.filter((e) => e.id !== id))
         reset()
     }
@@ -120,9 +120,10 @@ export default function VerifyPage() {
         )
         setEntries(results)
 
-        const allValid = results.every((r) => r.status === 'valid')
+        const filledResults = results.filter((r) => r.seed.trim() && r.hash.trim())
+        const allValid = filledResults.length > 0 && filledResults.every((r) => r.status === 'valid')
         if (allValid) {
-            const combined = combineSeeds(results.map((r) => r.seed.trim()))
+            const combined = combineSeeds(filledResults.map((r) => r.seed.trim()))
             setCombinedSeed(combined)
             if (config) {
                 try {
@@ -137,7 +138,7 @@ export default function VerifyPage() {
         setRunning(false)
     }
 
-    const canVerify = entries.every((e) => e.seed.trim() && e.hash.trim())
+    const canVerify = entries.some((e) => e.seed.trim() && e.hash.trim())
 
     return (
         <div className="max-w-3xl mx-auto space-y-10 pb-16">
@@ -207,7 +208,7 @@ export default function VerifyPage() {
                                     {e.status === 'invalid' && (
                                         <span className="text-xs font-semibold text-red-500">✗ Mismatch</span>
                                     )}
-                                    {entries.length > 2 && (
+                                    {entries.length > 1 && (
                                         <button
                                             onClick={() => removeParticipant(e.id)}
                                             className="text-xs text-gray-400 hover:text-red-400 transition-colors"
