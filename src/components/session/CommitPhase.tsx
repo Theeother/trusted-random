@@ -11,7 +11,7 @@ interface Props {
 export default function CommitPhase({ session, myId, myHash, onCommit }: Props) {
     const { currentAction, participants } = session
     const commitments = currentAction?.commitments ?? {}
-    const total = Object.values(participants).filter((p) => p.online !== false).length
+    const total = Object.values(participants).filter((p) => p.online !== false && p.role !== 'spectator').length
     const committed = Object.keys(commitments).length
     const iHaveCommitted = myId in commitments
 
@@ -47,7 +47,7 @@ export default function CommitPhase({ session, myId, myHash, onCommit }: Props) 
             {/* Per-participant status */}
             <div className="space-y-2">
                 {Object.values(participants)
-                    .filter((p) => p.online !== false)
+                    .filter((p) => p.online !== false && p.role !== 'spectator')
                     .map((p) => (
                         <div
                             key={p.id}

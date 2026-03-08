@@ -35,11 +35,17 @@ export async function createSession(hostId: string, hostName: string, sessionTit
 
 export async function joinSession(sessionId: string, userId: string, userName: string, role: 'participant' | 'spectator' = 'participant'): Promise<void> {
     const participantRef = ref(db, `sessions/${sessionId}/participants/${userId}`)
+
+    // Preserve existing host status — calling joinSession on a session you
+    // created must not strip your isHost flag.
+    const existing = await get(participantRef)
+    const existingIsHost: boolean = existing.exists() ? (existing.val().isHost ?? false) : false
+
     const participant: Participant = {
         id: userId,
         name: userName,
-        isHost: false,
-        role,
+        isHost: existingIsHost,
+        role: existingIsHost ? 'participant' : role,
         joinedAt: Date.now(),
         online: true,
     }
@@ -53,6 +59,12 @@ export async function joinSession(sessionId: string, userId: string, userName: s
 export async function leaveSession(sessionId: string, userId: string): Promise<void> {
     const onlineRef = ref(db, `sessions/${sessionId}/participants/${userId}/online`)
     await set(onlineRef, false)
+}
+
+export async function markUserOnline(sessionId: string, userId: string): Promise<void> {
+    const onlineRef = ref(db, `sessions/${sessionId}/participants/${userId}/online`)
+    await set(onlineRef, true)
+    onDisconnect(onlineRef).set(false)
 }
 
 export async function getSession(sessionId: string): Promise<Session | null> {
