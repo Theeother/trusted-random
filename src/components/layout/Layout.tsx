@@ -46,9 +46,10 @@ export default function Layout({ children }: Props) {
                         <Link to="/verify" className="hover:text-brand-500 transition-colors">
                             🔍 Verify a result
                         </Link>
-                        <Link to="/api" className="hover:text-brand-500 transition-colors">
+                        {/* TODO: re-enable when API is ready */}
+                        {/* <Link to="/api" className="hover:text-brand-500 transition-colors">
                             🔌 Developer API
-                        </Link>
+                        </Link> */}
                         <button
                             onClick={() => setContactOpen(true)}
                             className="hover:text-brand-500 transition-colors"

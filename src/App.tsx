@@ -4,7 +4,8 @@ import { useAppStore } from '@/store/appStore'
 import HomePage from '@/pages/HomePage'
 import SessionPage from '@/pages/SessionPage'
 import VerifyPage from '@/pages/VerifyPage'
-import ApiPage from '@/pages/ApiPage'
+// TODO: re-enable when API is ready
+// import ApiPage from '@/pages/ApiPage'
 import Layout from '@/components/layout/Layout'
 
 export default function App() {
@@ -24,7 +25,8 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/session/:sessionId" element={<SessionPage />} />
                 <Route path="/verify" element={<VerifyPage />} />
-                <Route path="/api" element={<ApiPage />} />
+                {/* TODO: re-enable when API is ready */}
+                {/* <Route path="/api" element={<ApiPage />} /> */}
                 <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
         </Layout>
