@@ -1,9 +1,15 @@
+import * as Sentry from '@sentry/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
 import App from './App'
 import './index.css'
+
+Sentry.init({
+    dsn: 'https://d6d214bcaa8fff8523828824b8c2dc5f@o4511011956916224.ingest.us.sentry.io/4511011960913920',
+    sendDefaultPii: true,
+})
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
